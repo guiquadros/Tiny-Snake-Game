@@ -1,4 +1,3 @@
-// Swift
 import SwiftUI
 import WatchKit
 import Combine
@@ -11,10 +10,7 @@ struct GridPos: Equatable {
 }
 
 struct ContentView: View {
-    // HUD state
-    @State private var level: Int = 1
     @State private var foodEaten: Int = 0
-    @State private var foodRequired: Int = 3
     @State private var speed: Int = 5
 
     @State private var currentDirection: Direction = .right
@@ -47,7 +43,7 @@ struct ContentView: View {
     @State private var snake: [GridPos] = [GridPos(col: 2, row: 2)]
     @State private var food: GridPos = GridPos(col: 5, row: 5)
 
-    // Timer
+    // Tick timer
     private let tick = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
 
     // Game over countdown
@@ -58,13 +54,14 @@ struct ContentView: View {
         ZStack {
             VStack(spacing: 0) {
                 Spacer().frame(height: 8)
+                
                 HStack {
-                    Text(" L: \(level)  ")
-                    Text("F: \(foodEaten)/\(foodRequired)  ")
-                    Text("S: \(speed)")
+                    Text("Food: \(foodEaten)  ")
+                    Text(" Speed: \(speed)")
                 }
                 .font(.system(.caption2, design: .monospaced))
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, 4)
 
                 Spacer().frame(height: 2)
@@ -78,7 +75,9 @@ struct ContentView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundColor(.white)
                     }
-                }.buttonStyle(.plain).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .contentShape(Rectangle())
 
                 HStack(spacing: 0) {
                     Button(action: { setDirection(.left) }) {
@@ -90,7 +89,9 @@ struct ContentView: View {
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.white)
                         }
-                    }.buttonStyle(.plain).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
 
                     ZStack {
                         Rectangle()
@@ -125,7 +126,9 @@ struct ContentView: View {
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.white)
                         }
-                    }.buttonStyle(.plain).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
                 }
                 .padding(.horizontal, 6)
 
@@ -138,7 +141,9 @@ struct ContentView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundColor(.white)
                     }
-                }.buttonStyle(.plain).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .contentShape(Rectangle())
 
                 Spacer().frame(height: 20)
 
@@ -151,12 +156,17 @@ struct ContentView: View {
             .padding(.vertical, 6)
             .background(Color.black.edgesIgnoringSafeArea(.all))
             .onAppear { spawnFood() }
-            
+
+            // Enlarged popup with food eaten shown
             if showGameOver {
                 Color.black.opacity(0.6).edgesIgnoringSafeArea(.all)
                 VStack(spacing: 16) {
                     Text("Game Over")
                         .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+
+                    Text("Food eaten: \(foodEaten)")
+                        .font(.system(size: 14, weight: .regular))
                         .foregroundColor(.white)
 
                     Button("Restart (\(countdown))") {
@@ -175,9 +185,7 @@ struct ContentView: View {
                 .padding(24)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.9)))
                 .scaleEffect(1.25)
-                .onAppear {
-                    startCountdown()
-                }
+                .onAppear { startCountdown() }
             }
         }
     }
@@ -203,9 +211,7 @@ struct ContentView: View {
 
         if hitsWall || hitsSelf {
             isGameOver = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                showGameOver = true
-            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { showGameOver = true }
             return
         }
 
@@ -218,7 +224,6 @@ struct ContentView: View {
         }
     }
 
-    // Countdown control
     private func startCountdown() {
         countdownTimer?.invalidate()
         countdown = 5
@@ -241,9 +246,7 @@ struct ContentView: View {
     }
 
     private func restartGame() {
-        level = 1
         foodEaten = 0
-        foodRequired = 3
         speed = 5
         currentDirection = .right
         snake = [GridPos(col: 2, row: 2)]
