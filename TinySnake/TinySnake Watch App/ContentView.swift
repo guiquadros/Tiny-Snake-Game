@@ -44,11 +44,18 @@ struct ContentView: View {
     @State private var food: GridPos = GridPos(col: 5, row: 5)
 
     // Tick timer
-    private let tick = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
+    @State private var tick = Timer.publish(every: 1.0 / 5.0, on: .main, in: .common).autoconnect()
 
     // Game over countdown
     @State private var countdown: Int = 5
     @State private var countdownTimer: Timer?
+    
+    @State private var crownValue: Double = 5
+
+    private func restartTick() {
+        tick.upstream.connect().cancel()
+        tick = Timer.publish(every: 1.0 / Double(speed), on: .main, in: .common).autoconnect()
+    }
 
     var body: some View {
         ZStack {
@@ -188,6 +195,15 @@ struct ContentView: View {
                 .onAppear { startCountdown() }
             }
         }
+        .focusable(true)
+        .digitalCrownRotation($crownValue, from: 1, through: 10, by: 1, sensitivity: .medium, isHapticFeedbackEnabled: true)
+        .onChange(of: crownValue) { oldValue, newValue in
+            let newSpeed = max(1, min(10, Int(newValue)))
+            if newSpeed != speed {
+                speed = newSpeed
+                restartTick()
+            }
+        }
     }
 
     private func setDirection(_ dir: Direction) {
@@ -253,6 +269,7 @@ struct ContentView: View {
         food = GridPos(col: 5, row: 5)
         isGameOver = false
         spawnFood()
+        restartTick()
     }
 
     private func spawnFood() {
