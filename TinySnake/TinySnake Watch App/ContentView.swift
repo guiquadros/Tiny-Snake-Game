@@ -33,12 +33,12 @@ struct ContentView: View {
             .font(.system(.caption2, design: .monospaced))
             .padding(.horizontal, 12)
 
-            // Up belt (fixed-size background, not borderedProminent)
+            // Up belt (square edges)
             Button(action: { setDirection(.up) }) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: beltThickness / 2)
+                    Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 80, height: beltThickness + 10)
+                        .frame(width: boardWidth + 91, height: beltThickness + 10)
                     Image(systemName: "arrow.up")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
@@ -49,12 +49,12 @@ struct ContentView: View {
 
             // Center row: Left belt + board + Right belt
             HStack(spacing: 0) {
-                // Left belt (stretched to touch top and bottom)
+                // Left belt (square edges, stretched)
                 Button(action: { setDirection(.left) }) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: sideWidth / 2)
+                        Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth, height: sideButtonHeight - 30)
+                            .frame(width: sideWidth + 2, height: sideButtonHeight - 30)
                         Image(systemName: "arrow.left")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -63,13 +63,13 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
 
-                // Board
+                // Board (square edges)
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10)
+                    Rectangle()
                         .fill(Color.black)
                         .frame(width: boardWidth + 40, height: boardHeight)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10)
+                            Rectangle()
                                 .stroke(Color.gray.opacity(0.5), lineWidth: 2)
                         )
 
@@ -80,12 +80,12 @@ struct ContentView: View {
                         .padding(.horizontal, 6)
                 }
 
-                // Right belt (stretched to touch top and bottom)
+                // Right belt (square edges, stretched)
                 Button(action: { setDirection(.right) }) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: sideWidth / 2)
+                        Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth, height: sideButtonHeight - 30)
+                            .frame(width: sideWidth + 2, height: sideButtonHeight - 30)
                         Image(systemName: "arrow.right")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -96,12 +96,12 @@ struct ContentView: View {
             }
             .padding(.horizontal, 6)
 
-            // Down belt
+            // Down belt (square edges)
             Button(action: { setDirection(.down) }) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: beltThickness / 2)
+                    Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 80, height: beltThickness + 10)
+                        .frame(width: boardWidth + 91, height: beltThickness + 10)
                     Image(systemName: "arrow.down")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
