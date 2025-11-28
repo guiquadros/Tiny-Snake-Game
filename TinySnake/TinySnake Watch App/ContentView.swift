@@ -18,6 +18,7 @@ struct ContentView: View {
     @State private var speed: Int = 5
 
     @State private var currentDirection: Direction = .right
+    @State private var isGameOver: Bool = false
 
     // Layout (base sizes)
     private let baseBoardWidth: CGFloat = 115
@@ -172,32 +173,67 @@ struct ContentView: View {
     }
 
     private func setDirection(_ dir: Direction) {
+        guard !isGameOver else { return }
         currentDirection = dir
         WKInterfaceDevice.current().play(.click)
     }
 
-    // Movement + food logic
+    // Movement + food + game over logic
     private func stepSnake() {
-        guard let head = snake.first else { return }
-        var newHead = head
+        guard !isGameOver, let head = snake.first else { return }
+
+        // Compute next head (no clamping)
+        var next = head
         switch currentDirection {
-        case .up:    newHead.row = max(0, head.row - 1)
-        case .down:  newHead.row = min(gridRows - 1, head.row + 1)
-        case .left:  newHead.col = max(0, head.col - 1)
-        case .right: newHead.col = min(gridCols - 1, head.col + 1)
+        case .up:    next.row -= 1
+        case .down:  next.row += 1
+        case .left:  next.col -= 1
+        case .right: next.col += 1
+        }
+
+        let hitsWall = next.col < 0 || next.col >= gridCols || next.row < 0 || next.row >= gridRows
+        if hitsWall {
+            isGameOver = true
+            // Brief acknowledge delay before reset
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                restartGame()
+            }
+            return
+        }
+
+        let hitsSelf = snake.contains(next)
+        if hitsSelf {
+            isGameOver = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                restartGame()
+            }
+            return
         }
 
         // Insert new head
-        snake.insert(newHead, at: 0)
+        snake.insert(next, at: 0)
 
-        if newHead == food {
+        if next == food {
             foodEaten += 1
             spawnFood()
-            // grow: keep tail (do nothing)
+            // grow: keep tail
         } else {
             // move: drop last segment
             _ = snake.popLast()
         }
+    }
+
+    private func restartGame() {
+        // Reset minimal counters and positions
+        level = 1
+        foodEaten = 0
+        foodRequired = 3
+        speed = 5
+        currentDirection = .right
+        snake = [GridPos(col: 2, row: 2)]
+        food = GridPos(col: 5, row: 5)
+        isGameOver = false
+        spawnFood()
     }
 
     private func spawnFood() {
