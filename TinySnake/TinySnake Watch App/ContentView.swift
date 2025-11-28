@@ -41,7 +41,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 82, height: beltThickness + 3)
+                        .frame(width: boardWidth + 82, height: beltThickness + 8)
                     Image(systemName: "arrow.up")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
@@ -57,7 +57,7 @@ struct ContentView: View {
                     ZStack {
                         Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth - 3, height: sideButtonHeight - 35)
+                            .frame(width: sideWidth + 2, height: sideButtonHeight - 45)
                         Image(systemName: "arrow.left")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -70,7 +70,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.black)
-                        .frame(width: boardWidth + 40, height: boardHeight - 5)
+                        .frame(width: boardWidth + 30, height: boardHeight - 15)
                         .overlay(
                             Rectangle()
                                 .stroke(Color.gray.opacity(0.5), lineWidth: 2)
@@ -88,7 +88,7 @@ struct ContentView: View {
                     ZStack {
                         Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth - 3, height: sideButtonHeight - 35)
+                            .frame(width: sideWidth + 2, height: sideButtonHeight - 45)
                         Image(systemName: "arrow.right")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -104,7 +104,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 82, height: beltThickness + 3)
+                        .frame(width: boardWidth + 82, height: beltThickness + 8)
                     Image(systemName: "arrow.down")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
