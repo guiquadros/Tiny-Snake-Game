@@ -5,20 +5,26 @@ import WatchKit
 enum Direction { case up, down, left, right }
 
 struct ContentView: View {
-    // HUD state (temporary placeholders)
+    // HUD state
     @State private var level: Int = 1
     @State private var foodEaten: Int = 0
     @State private var foodRequired: Int = 3
     @State private var speedLevel: Int = 5
-    
-    // Button actions (placeholder for engine)
+
     @State private var currentDirection: Direction = .right
-    
+
+    // Layout
+    private let boardWidth: CGFloat = 120
+    private let boardHeight: CGFloat = 130
+    private let beltThickness: CGFloat = 16
+    private let sideWidth: CGFloat = 24
+    private var sideButtonHeight: CGFloat { boardHeight + beltThickness * 2 }
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer().frame(height: 20)
-            
-            // Top HUD: Level and Food
+
+            // Top HUD
             HStack {
                 Text("Level: \(level)")
                 Spacer()
@@ -26,66 +32,85 @@ struct ContentView: View {
             }
             .font(.system(.caption2, design: .monospaced))
             .padding(.horizontal, 12)
-            
-            // Up button
+
+            // Up belt (fixed-size background, not borderedProminent)
             Button(action: { setDirection(.up) }) {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 11, weight: .medium))
-                    .frame(width: 120, height: 16)
-            }
-            .buttonStyle(.glassProminent)
-            .controlSize(.mini)
-            
-            // Center: Left button + wall + Right button
-            HStack(spacing: 0) {
-                
-                // Left button
-                Button(action: { setDirection(.left) }) {
-                    Image(systemName: "arrow.left")
-                        .font(.system(size: 13, weight: .medium))
-                        .frame(width: 24, height: 140)
+                ZStack {
+                    RoundedRectangle(cornerRadius: beltThickness / 2)
+                        .fill(Color.gray.opacity(0.25))
+                        .frame(width: boardWidth + 80, height: beltThickness + 10)
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.white)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.mini)
-                
-                // Terminal-like game board with walls
+            }
+            .buttonStyle(.plain)
+            .contentShape(Rectangle())
+
+            // Center row: Left belt + board + Right belt
+            HStack(spacing: 0) {
+                // Left belt (stretched to touch top and bottom)
+                Button(action: { setDirection(.left) }) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: sideWidth / 2)
+                            .fill(Color.gray.opacity(0.25))
+                            .frame(width: sideWidth, height: sideButtonHeight - 30)
+                        Image(systemName: "arrow.left")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.white)
+                    }
+                }
+                .buttonStyle(.plain)
+                .contentShape(Rectangle())
+
+                // Board
                 ZStack {
                     RoundedRectangle(cornerRadius: 10)
                         .fill(Color.black)
-                        .frame(width: 120, height: 130)
+                        .frame(width: boardWidth + 40, height: boardHeight)
                         .overlay(
                             RoundedRectangle(cornerRadius: 10)
                                 .stroke(Color.gray.opacity(0.5), lineWidth: 2)
                         )
-                    
+
                     Text("\"Hello,\n tiny\n world!\"")
                         .font(.system(size: 14, weight: .regular, design: .monospaced))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 6)
                 }
-                
-                // Right
+
+                // Right belt (stretched to touch top and bottom)
                 Button(action: { setDirection(.right) }) {
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 13, weight: .medium))
-                        .frame(width: 24, height: 140)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: sideWidth / 2)
+                            .fill(Color.gray.opacity(0.25))
+                            .frame(width: sideWidth, height: sideButtonHeight - 30)
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.white)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.mini)
+                .buttonStyle(.plain)
+                .contentShape(Rectangle())
             }
             .padding(.horizontal, 6)
-            
-            // Down button
+
+            // Down belt
             Button(action: { setDirection(.down) }) {
-                Image(systemName: "arrow.down")
-                    .font(.system(size: 11, weight: .medium))
-                    .frame(width: 120, height: 16)
+                ZStack {
+                    RoundedRectangle(cornerRadius: beltThickness / 2)
+                        .fill(Color.gray.opacity(0.25))
+                        .frame(width: boardWidth + 80, height: beltThickness + 10)
+                    Image(systemName: "arrow.down")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.white)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.mini)
-            
-            // Bottom HUD: Speed
+            .buttonStyle(.plain)
+            .contentShape(Rectangle())
+
+            // Bottom HUD
             HStack {
                 Text("Speed: \(speedLevel)")
             }
@@ -93,9 +118,9 @@ struct ContentView: View {
             .padding(.horizontal, 8)
         }
         .padding(.vertical, 6)
-        .background(Color.black.edgesIgnoringSafeArea(.all)) // terminal style
+        .background(Color.black.edgesIgnoringSafeArea(.all))
     }
-    
+
     private func setDirection(_ dir: Direction) {
         currentDirection = dir
         WKInterfaceDevice.current().play(.click)
