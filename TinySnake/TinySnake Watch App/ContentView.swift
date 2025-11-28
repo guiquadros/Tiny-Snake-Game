@@ -5,6 +5,11 @@ import Combine
 
 enum Direction { case up, down, left, right }
 
+struct GridPos: Equatable {
+    var col: Int
+    var row: Int
+}
+
 struct ContentView: View {
     // HUD state
     @State private var level: Int = 1
@@ -32,13 +37,13 @@ struct ContentView: View {
     private var leftRightButtonWidth: CGFloat { sideWidth + 2 }
     private var leftRightButtonHeight: CGFloat { sideButtonHeight - 45 }
 
-    // Grid and head state
+    // Grid and snake state
     private let cellSize: CGFloat = 8
     private var gridCols: Int { Int(boardWidth / cellSize) }
     private var gridRows: Int { Int(boardHeight / cellSize) }
 
-    @State private var headCol: Int = 2
-    @State private var headRow: Int = 2
+    @State private var snake: [GridPos] = [GridPos(col: 2, row: 2)] // head at index 0
+    @State private var food: GridPos = GridPos(col: 5, row: 5)
 
     // Timer for movement
     private let tick = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
@@ -59,7 +64,7 @@ struct ContentView: View {
 
             Spacer().frame(height: 2)
 
-            // Up belt (square edges)
+            // Up belt
             Button(action: { setDirection(.up) }) {
                 ZStack {
                     Rectangle()
@@ -89,7 +94,7 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
 
-                // Board with moving head
+                // Board
                 ZStack {
                     Rectangle()
                         .fill(Color.black)
@@ -99,15 +104,23 @@ struct ContentView: View {
                                 .stroke(Color.gray.opacity(0.5), lineWidth: 2)
                         )
 
-                    // Snake Head
+                    // Food
                     Rectangle()
-                        .fill(Color.green)
+                        .fill(Color.white)
                         .frame(width: cellSize, height: cellSize)
-                        .offset(headOffset())
+                        .offset(offset(for: food))
+
+                    // Snake segments (head first)
+                    ForEach(Array(snake.enumerated()), id: \.offset) { index, seg in
+                        Rectangle()
+                            .fill(index == 0 ? Color.orange : Color.orange.opacity(0.7))
+                            .frame(width: cellSize, height: cellSize)
+                            .offset(offset(for: seg))
+                    }
                 }
                 .frame(width: boardWidth, height: boardHeight)
                 .onReceive(tick) { _ in
-                    stepHead()
+                    stepSnake()
                 }
 
                 // Right belt
@@ -126,7 +139,7 @@ struct ContentView: View {
             }
             .padding(.horizontal, 6)
 
-            // Down belt (square edges)
+            // Down belt
             Button(action: { setDirection(.down) }) {
                 ZStack {
                     Rectangle()
@@ -153,6 +166,9 @@ struct ContentView: View {
         }
         .padding(.vertical, 6)
         .background(Color.black.edgesIgnoringSafeArea(.all))
+        .onAppear {
+            spawnFood()
+        }
     }
 
     private func setDirection(_ dir: Direction) {
@@ -160,18 +176,43 @@ struct ContentView: View {
         WKInterfaceDevice.current().play(.click)
     }
 
-    private func stepHead() {
+    // Movement + food logic
+    private func stepSnake() {
+        guard let head = snake.first else { return }
+        var newHead = head
         switch currentDirection {
-        case .up:    headRow = max(0, headRow - 1)
-        case .down:  headRow = min(gridRows - 1, headRow + 1)
-        case .left:  headCol = max(0, headCol - 1)
-        case .right: headCol = min(gridCols - 1, headCol + 1)
+        case .up:    newHead.row = max(0, head.row - 1)
+        case .down:  newHead.row = min(gridRows - 1, head.row + 1)
+        case .left:  newHead.col = max(0, head.col - 1)
+        case .right: newHead.col = min(gridCols - 1, head.col + 1)
+        }
+
+        // Insert new head
+        snake.insert(newHead, at: 0)
+
+        if newHead == food {
+            foodEaten += 1
+            spawnFood()
+            // grow: keep tail (do nothing)
+        } else {
+            // move: drop last segment
+            _ = snake.popLast()
         }
     }
 
-    private func headOffset() -> CGSize {
-        let x = (CGFloat(headCol) * cellSize) - (boardWidth / 2) + (cellSize / 2)
-        let y = (CGFloat(headRow) * cellSize) - (boardHeight / 2) + (cellSize / 2)
+    private func spawnFood() {
+        // Simple random spawn; ensure it doesn't land on the snake
+        var pos: GridPos
+        repeat {
+            pos = GridPos(col: Int.random(in: 0..<gridCols),
+                          row: Int.random(in: 0..<gridRows))
+        } while snake.contains(pos)
+        food = pos
+    }
+
+    private func offset(for pos: GridPos) -> CGSize {
+        let x = (CGFloat(pos.col) * cellSize) - (boardWidth / 2) + (cellSize / 2)
+        let y = (CGFloat(pos.row) * cellSize) - (boardHeight / 2) + (cellSize / 2)
         return CGSize(width: x, height: y)
     }
 }
