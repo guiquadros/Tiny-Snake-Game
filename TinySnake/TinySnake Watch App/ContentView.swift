@@ -14,29 +14,34 @@ struct ContentView: View {
 
     @State private var currentDirection: Direction = .right
 
-    // Layout
-    private let boardWidth: CGFloat = 120
-    private let boardHeight: CGFloat = 130
+    // Layout (base sizes)
+    private let baseBoardWidth: CGFloat = 120
+    private let baseBoardHeight: CGFloat = 130
     private let beltThickness: CGFloat = 16
     private let sideWidth: CGFloat = 24
-    private var sideButtonHeight: CGFloat { boardHeight + beltThickness * 2 }
+
+    // Real board sizes
+    private var boardWidth: CGFloat { baseBoardWidth + 30 }
+    private var boardHeight: CGFloat { baseBoardHeight - 15 }
+
+    private var sideButtonHeight: CGFloat { baseBoardHeight + beltThickness * 2 }
 
     // Shared button sizes
-    private var upDownButtonWidth: CGFloat { boardWidth + 82 }
+    private var upDownButtonWidth: CGFloat { boardWidth + 52 }
     private var upDownButtonHeight: CGFloat { beltThickness + 8 }
     private var leftRightButtonWidth: CGFloat { sideWidth + 2 }
     private var leftRightButtonHeight: CGFloat { sideButtonHeight - 45 }
 
     // Grid and head state
     private let cellSize: CGFloat = 8
-    private var gridCols: Int { Int((boardWidth + 30) / cellSize) }
-    private var gridRows: Int { Int((boardHeight - 15) / cellSize) }
+    private var gridCols: Int { Int(boardWidth / cellSize) }
+    private var gridRows: Int { Int(boardHeight / cellSize) }
 
     @State private var headCol: Int = 2
-    // Timer for movement
     @State private var headRow: Int = 2
 
-    private let tick = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
+    // Timer for movement
+    private let tick = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -88,7 +93,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.black)
-                        .frame(width: boardWidth + 30, height: boardHeight - 15)
+                        .frame(width: boardWidth, height: boardHeight)
                         .overlay(
                             Rectangle()
                                 .stroke(Color.gray.opacity(0.5), lineWidth: 2)
@@ -99,9 +104,8 @@ struct ContentView: View {
                         .fill(Color.green)
                         .frame(width: cellSize, height: cellSize)
                         .offset(headOffset())
-
                 }
-                .frame(width: boardWidth + 30, height: boardHeight - 15)
+                .frame(width: boardWidth, height: boardHeight)
                 .onReceive(tick) { _ in
                     stepHead()
                 }
@@ -166,9 +170,8 @@ struct ContentView: View {
     }
 
     private func headOffset() -> CGSize {
-        // Position head centered within the board using grid coordinates
-        let x = (CGFloat(headCol) * cellSize) - ((boardWidth + 30) / 2) + (cellSize / 2)
-        let y = (CGFloat(headRow) * cellSize) - ((boardHeight - 15) / 2) + (cellSize / 2)
+        let x = (CGFloat(headCol) * cellSize) - (boardWidth / 2) + (cellSize / 2)
+        let y = (CGFloat(headRow) * cellSize) - (boardHeight / 2) + (cellSize / 2)
         return CGSize(width: x, height: y)
     }
 }
