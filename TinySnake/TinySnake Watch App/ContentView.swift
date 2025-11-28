@@ -22,23 +22,26 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer().frame(height: 20)
+            Spacer().frame(height: 8)
 
             // Top HUD
             HStack {
-                Text("Level: \(level)")
-                Spacer()
-                Text("Food: \(foodEaten)/\(foodRequired)")
+                Text(" L: \(level)  ")
+                Text("F: \(foodEaten)/\(foodRequired)  ")
+                Text("S: \(speedLevel)")
             }
             .font(.system(.caption2, design: .monospaced))
-            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
 
+            Spacer().frame(height: 2)
+            
             // Up belt (square edges)
             Button(action: { setDirection(.up) }) {
                 ZStack {
                     Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 91, height: beltThickness + 10)
+                        .frame(width: boardWidth + 82, height: beltThickness + 3)
                     Image(systemName: "arrow.up")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
@@ -54,7 +57,7 @@ struct ContentView: View {
                     ZStack {
                         Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth + 2, height: sideButtonHeight - 30)
+                            .frame(width: sideWidth - 3, height: sideButtonHeight - 35)
                         Image(systemName: "arrow.left")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -67,7 +70,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.black)
-                        .frame(width: boardWidth + 40, height: boardHeight)
+                        .frame(width: boardWidth + 40, height: boardHeight - 5)
                         .overlay(
                             Rectangle()
                                 .stroke(Color.gray.opacity(0.5), lineWidth: 2)
@@ -85,7 +88,7 @@ struct ContentView: View {
                     ZStack {
                         Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth + 2, height: sideButtonHeight - 30)
+                            .frame(width: sideWidth - 3, height: sideButtonHeight - 35)
                         Image(systemName: "arrow.right")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -101,7 +104,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 91, height: beltThickness + 10)
+                        .frame(width: boardWidth + 82, height: beltThickness + 3)
                     Image(systemName: "arrow.down")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
@@ -110,12 +113,16 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .contentShape(Rectangle())
 
+            Spacer().frame(height: 2)
+            
             // Bottom HUD
             HStack {
-                Text("Speed: \(speedLevel)")
+                Text("Tiny Snake")
             }
             .font(.system(.caption2, design: .monospaced))
             .padding(.horizontal, 8)
+            
+            Spacer().frame(height: 2)
         }
         .padding(.vertical, 6)
         .background(Color.black.edgesIgnoringSafeArea(.all))
