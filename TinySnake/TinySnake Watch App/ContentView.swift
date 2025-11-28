@@ -20,6 +20,12 @@ struct ContentView: View {
     private let sideWidth: CGFloat = 24
     private var sideButtonHeight: CGFloat { boardHeight + beltThickness * 2 }
 
+    // Shared button sizes
+    private var upDownButtonWidth: CGFloat { boardWidth + 82 }
+    private var upDownButtonHeight: CGFloat { beltThickness + 8 }
+    private var leftRightButtonWidth: CGFloat { sideWidth + 2 }
+    private var leftRightButtonHeight: CGFloat { sideButtonHeight - 45 }
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer().frame(height: 8)
@@ -41,7 +47,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 82, height: beltThickness + 8)
+                        .frame(width: upDownButtonWidth, height: upDownButtonHeight)
                     Image(systemName: "arrow.up")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
@@ -57,7 +63,7 @@ struct ContentView: View {
                     ZStack {
                         Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth + 2, height: sideButtonHeight - 45)
+                            .frame(width: leftRightButtonWidth, height: leftRightButtonHeight)
                         Image(systemName: "arrow.left")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -76,11 +82,10 @@ struct ContentView: View {
                                 .stroke(Color.gray.opacity(0.5), lineWidth: 2)
                         )
 
-                    Text("\"Hello,\n tiny\n world!\"")
+                    Text("Hello, tiny world!")
                         .font(.system(size: 14, weight: .regular, design: .monospaced))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 6)
                 }
 
                 // Right belt (square edges, stretched)
@@ -88,7 +93,7 @@ struct ContentView: View {
                     ZStack {
                         Rectangle()
                             .fill(Color.gray.opacity(0.25))
-                            .frame(width: sideWidth + 2, height: sideButtonHeight - 45)
+                            .frame(width: leftRightButtonWidth, height: leftRightButtonHeight)
                         Image(systemName: "arrow.right")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white)
@@ -104,7 +109,7 @@ struct ContentView: View {
                 ZStack {
                     Rectangle()
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: boardWidth + 82, height: beltThickness + 8)
+                        .frame(width: upDownButtonWidth, height: upDownButtonHeight)
                     Image(systemName: "arrow.down")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white)
