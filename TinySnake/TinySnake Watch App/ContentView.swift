@@ -15,8 +15,8 @@ struct ContentView: View {
     @State private var currentDirection: Direction = .right
 
     // Layout (base sizes)
-    private let baseBoardWidth: CGFloat = 120
-    private let baseBoardHeight: CGFloat = 130
+    private let baseBoardWidth: CGFloat = 115
+    private let baseBoardHeight: CGFloat = 120
     private let beltThickness: CGFloat = 16
     private let sideWidth: CGFloat = 24
 
@@ -140,7 +140,7 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .contentShape(Rectangle())
 
-            Spacer().frame(height: 2)
+            Spacer().frame(height: 20)
 
             // Bottom HUD
             HStack {
